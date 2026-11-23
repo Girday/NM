@@ -18,7 +18,6 @@ def lagrange_coefficients(x, y):
 
     coefficients = []
     for i in range(len(x)):
-        # В узле x[i] множители сокращаются со знаменателем и дают y[i].
         denominator = prod(x[i] - x[j] for j in range(len(x)) if j != i)
         coefficients.append(y[i] / denominator)
 
@@ -42,10 +41,9 @@ def newton_coefficients(x, y):
     differences = y.copy()
     coefficients = [differences[0]]
     for order in range(1, len(x)):
-        # Соседние разности предыдущего порядка имеют общие внутренние узлы.
         for i in range(len(x) - order):
-            differences[i] = (differences[i + 1] -
-                              differences[i]) / (x[i + order] - x[i])
+            differences[i] = (
+                differences[i] - differences[i + 1]) / (x[i] - x[i + order])
         coefficients.append(differences[0])
 
     return coefficients
