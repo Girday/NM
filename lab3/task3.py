@@ -16,11 +16,11 @@ import matplotlib.pyplot as plt
 def normal_system(x, y, degree):
     """Строит матрицу и правую часть нормальной системы МНК."""
 
-    # M[k][i] = сумма x_j^(k+i), b[k] = сумма y_j*x_j^k, формула (3.17).
-    powers = [sum(xj**k for xj in x) for k in range(2 * degree + 1)]
+    powers = [sum(xj ** k for xj in x) for k in range(2 * degree + 1)]
     matrix = [[powers[k + i]
                for i in range(degree + 1)] for k in range(degree + 1)]
-    rhs = [sum(yj * xj**k for xj, yj in zip(x, y)) for k in range(degree + 1)]
+    rhs = [sum(yj * xj ** k for xj, yj in zip(x, y))
+           for k in range(degree + 1)]
 
     return matrix, rhs
 
@@ -30,8 +30,7 @@ def solve_normal_system(matrix, rhs):
 
     n = len(rhs)
     rows = [matrix[i] + [rhs[i]] for i in range(n)]
-    # При полном ранге матрица МНК положительно определена,
-    # поэтому в прямом ходе ведущие элементы должны быть положительными.
+
     for k in range(n):
         pivot = rows[k][k]
         if pivot <= 0:
@@ -52,9 +51,9 @@ def solve_normal_system(matrix, rhs):
 
 
 def polynomial(a, x):
-    """Вычисляет a_0 + a_1*x + ... в точке x."""
+    """Вычисляет a_0 + a_1 * x + ... в точке x."""
 
-    return sum(coefficient * x**i for i, coefficient in enumerate(a))
+    return sum(coefficient * x ** i for i, coefficient in enumerate(a))
 
 
 def show_plots(x, y, coefficients):
@@ -87,19 +86,23 @@ def main():
         if len(x) != len(y) or len(set(x)) < degree + 1:
             raise ValueError(
                 f"Для степени {degree} нужны минимум {degree + 1} разных узлов.")
+
         matrix, rhs = normal_system(x, y, degree)
         a = solve_normal_system(matrix, rhs)
         coefficients.append(a)
 
-        error = sum((polynomial(a, xi) - yi)**2 for xi, yi in zip(x, y))
+        error = sum((polynomial(a, xi) - yi) ** 2 for xi, yi in zip(x, y))
         residual = max(abs(sum(v * aj for v, aj in zip(row, a)) - bi)
                        for row, bi in zip(matrix, rhs))
-        formula = f"{a[0]:.8f} {a[1]:+.8f}*x"
+
+        formula = f"{a[0]:.4f}{a[1]:+.4f}x"
         if degree == 2:
-            formula += f" {a[2]:+.8f}*x²"
+            formula += f"{a[2]:+.4f}x²"
+
         print(f"\nF_{degree}(x) = {formula}")
-        print(f"Сумма квадратов ошибок: {error:.9f}")
+        print(f"Сумма квадратов ошибок: {error:.4f}")
         print(f"Максимальная невязка нормальной системы: {residual:.2e}")
+
     show_plots(x, y, coefficients)
 
 
