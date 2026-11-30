@@ -24,14 +24,10 @@ def differentiate(x, y, i):
     if min(h_left, h_right) <= 0:
         raise ValueError("Соседние узлы должны строго возрастать.")
 
-    # Формула (3.18) даёт наклоны двух соседних секущих.
     left = (y[i] - y[i - 1]) / h_left
     right = (y[i + 1] - y[i]) / h_right
     second_difference = (right - left) / (h_left + h_right)
 
-    # Парабола в форме Ньютона: y[i-1] + left*(x - x[i-1])
-    # + second_difference*(x - x[i-1])*(x - x[i]).
-    # Подставляем x[i] в её производные по формулам (3.20) и (3.21).
     first = left + second_difference * h_left
     second = 2 * second_difference
 
@@ -47,20 +43,18 @@ def main():
     i = x.index(point)
     left, right, first, second = differentiate(x, y, i)
 
-    # Табличные значения совпадают с округлёнными значениями arccos(x).
-    # Эталон нужен только для сравнения, в разностях используются числа из условия.
-    exact_first = -1 / sqrt(1 - point**2)
-    exact_second = -point / (1 - point**2)**1.5
+    exact_first = -1 / sqrt(1 - point ** 2)
+    exact_second = -point / (1 - point ** 2) ** 1.5
 
-    print(f"3.4. Вариант 7. Производные в точке X* = {point:g}")
-    print(f"Узлы для расчёта: {x[i-1:i+2]}")
-    print(f"Наклон левой секущей: {left:.6f}, правой: {right:.6f}")
-    print(f"f'({point:g}) ≈ {first:.6f}")
-    print(f"f''({point:g}) ≈ {second:.6f}")
+    print(f"\n3.4. Вариант 7. Производные в точке X* = {point:g}")
+    print(f"Узлы для расчёта: {x[i-1:i+2]}\n")
+    print(f"Наклон левой секущей: {left:.4f}, правой: {right:.4f}\n")
+    print(f"f'({point:g}) ≈ {first:.4f}")
+    print(f"f''({point:g}) ≈ {second:.4f}\n")
     print(
-        f"Эталон arccos(x): f' = {exact_first:.6f}, f'' = {exact_second:.6f}")
+        f"Эталон arccos(x): f' = {exact_first:.4f}, f'' = {exact_second:.4f}\n")
     print("Абсолютные ошибки по сравнению с arccos(x): "
-          f"{abs(first - exact_first):.3e}, {abs(second - exact_second):.3e}")
+          f"{abs(first - exact_first):.3e}, {abs(second - exact_second):.3e}\n")
 
 
 if __name__ == "__main__":
