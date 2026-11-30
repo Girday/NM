@@ -15,10 +15,6 @@ from math import sqrt
 def differentiate(x, y, i):
     """Дифференцирует квадратичный многочлен по трём узлам вокруг x[i]."""
 
-    if len(x) != len(y) or not 0 < i < len(x) - 1:
-        raise ValueError(
-            "Нужны значения функции в точке и в двух соседних узлах.")
-
     h_left = x[i] - x[i - 1]
     h_right = x[i + 1] - x[i]
     if min(h_left, h_right) <= 0:
@@ -41,9 +37,13 @@ def main():
     y = [1.7722, 1.5708, 1.3694, 1.1593, 0.9273]
     point = 0.2
 
-    if len(x) != len(y) or point not in x:
+    if len(x) != len(y):
         raise ValueError(
-            "Точка расчёта должна быть узлом таблицы со значениями функции.")
+            "Каждому узлу должно соответствовать значение функции.")
+    if point not in x:
+        raise ValueError(
+            "В этом скрипте формулы реализованы для точки X*, совпадающей с узлом таблицы.")
+
     i = x.index(point)
 
     has_left = i > 0 and x[i - 1] < x[i]
