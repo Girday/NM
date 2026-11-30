@@ -40,14 +40,29 @@ def main():
     x = [-0.2, 0.0, 0.2, 0.4, 0.6]
     y = [1.7722, 1.5708, 1.3694, 1.1593, 0.9273]
     point = 0.2
+
+    if len(x) != len(y) or point not in x:
+        raise ValueError(
+            "Точка расчёта должна быть узлом таблицы со значениями функции.")
     i = x.index(point)
+
+    has_left = i > 0 and x[i - 1] < x[i]
+    has_right = i < len(x) - 1 and x[i] < x[i + 1]
+    has_both = has_left and has_right
+
+    print(f"\n3.4. Вариант 7. Производные в точке X* = {point:g}")
+    print(f"Левая оценка доступна: {'да' if has_left else 'нет'}")
+    print(f"Правая оценка доступна: {'да' if has_right else 'нет'}")
+    print(f"Центральная оценка доступна: {'да' if has_both else 'нет'}")
+    if not has_both:
+        return
+
     left, right, first, second = differentiate(x, y, i)
 
     exact_first = -1 / sqrt(1 - point ** 2)
     exact_second = -point / (1 - point ** 2) ** 1.5
 
-    print(f"\n3.4. Вариант 7. Производные в точке X* = {point:g}")
-    print(f"Узлы для расчёта: {x[i-1:i+2]}\n")
+    print(f"\nУзлы для расчёта: {x[i-1:i+2]}\n")
     print(f"Наклон левой секущей: {left:.4f}, правой: {right:.4f}\n")
     print(f"f'({point:g}) ≈ {first:.4f}")
     print(f"f''({point:g}) ≈ {second:.4f}\n")
