@@ -21,13 +21,13 @@ from ode import integrate, make_grid, print_errors, runge_kutta_step
 def g(x, y, z):
     """Вычисляет правую часть уравнения для z = y'."""
 
-    return 4 * x * z + (2 - 4 * x**2) * y
+    return 4 * x * z + (2 - 4 * x ** 2) * y
 
 
 def exact_solution(x):
     """Возвращает точное решение варианта 7."""
 
-    return (1 + x) * exp(x**2)
+    return (1 + x) * exp(x ** 2)
 
 
 def euler_step(g, x, y, z, h):
@@ -42,16 +42,16 @@ def adams(g, x, h, y0, z0):
     if len(x) < 4:
         raise ValueError("Для метода Адамса нужны как минимум четыре узла.")
 
-    # Формуле (4.25) нужны значения в x_0, x_1, x_2 и x_3.
     y, z = integrate(g, x[:4], h, y0, z0, runge_kutta_step)
     f = [g(x[k], y[k], z[k]) for k in range(4)]
 
     for k in range(3, len(x) - 1):
-        # Одни и те же веса применяем к y' = z и к z' = g(x, y, z).
         y.append(y[k] + h / 24 * (55 * z[k] - 59 * z[k - 1]
                                   + 37 * z[k - 2] - 9 * z[k - 3]))
+
         z.append(z[k] + h / 24 * (55 * f[k] - 59 * f[k - 1]
                                   + 37 * f[k - 2] - 9 * f[k - 3]))
+
         f.append(g(x[k + 1], y[k + 1], z[k + 1]))
 
     return y, z
@@ -73,10 +73,13 @@ def main():
     a, b = 0.0, 1.0
     y0, z0 = 1.0, 1.0
     h = 0.1
+
     x = make_grid(a, b, h)
     x_half = make_grid(a, b, h / 2)
+
     solutions = solve(g, x, h, y0, z0)
     solutions_half = solve(g, x_half, h / 2, y0, z0)
+
     exact = [exact_solution(point) for point in x]
     exact_half = [exact_solution(point) for point in x_half]
 

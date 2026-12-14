@@ -19,7 +19,6 @@ def make_grid(a, b, h):
 def runge_kutta_step(g, x, y, z, h):
     """Делает один шаг Рунге–Кутты 4-го порядка для y' = z, z' = g(x, y, z)."""
 
-    # K и L — приращения для y и z по формуле (4.16).
     K1 = h * z
     L1 = h * g(x, y, z)
     K2 = h * (z + L1 / 2)
@@ -51,7 +50,8 @@ def print_errors(name, order, y, y_half, exact, exact_half):
     error = max(abs(value - ref) for value, ref in zip(y, exact))
     error_half = max(abs(value - ref)
                      for value, ref in zip(y_half, exact_half))
-    # Узел k сетки с шагом h совпадает с узлом 2*k сетки с шагом h/2.
+
     estimate = max(abs(y_half[2 * k] - y[k]) for k in range(len(y)))
-    estimate /= 2**order - 1
+    estimate /= 2 ** order - 1
+
     print(f"{name:19} {order:2d}   {error:12.3e}   {error_half:12.3e}   {estimate:12.3e}")
