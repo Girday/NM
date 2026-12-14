@@ -1,0 +1,49 @@
+% !TeX program = xelatex
+\documentclass[14pt,a4paper,oneside]{extreport}
+\usepackage{gost732,fancyvrb}
+\setmonofont{Menlo}
+\newfontfamily\cyrillicfonttt{Menlo}
+\IfFontExistsTF{Consolas}
+  {\newfontfamily\inlinefont[Renderer=OpenType]{Consolas}}
+  {\IfFileExists{/Users/girday/Library/Fonts/consolas.ttf}
+    {\newfontfamily\inlinefont[Renderer=OpenType,Path=/Users/girday/Library/Fonts/]{consolas.ttf}}
+    {\newfontfamily\inlinefont[Renderer=OpenType]{Menlo}}}
+\newcommand{\inlinecode}[1]{{\inlinefont\fontsize{14bp}{21bp}\selectfont #1}}
+\hypersetup{pdftitle={Численные методы. Лабораторные работы 1–4. Вариант 7},pdfauthor={Григорьев Максим Георгиевич}}
+\raggedbottom
+\captionsetup{hypcap=false}
+\newcommand{\task}{\clearpage\section}
+\newcommand{\e}[2]{#1\cdot10^{#2}}
+\newcommand{\pic}[3]{\begingroup\par\medskip\noindent\makebox[\linewidth]{\includegraphics[width=#1\linewidth]{../#2.png}}\par\captionof{figure}{#3}\label{#2}\par\endgroup\vspace{10bp}}
+\newenvironment{data}[3]{\par\vspace{14bp}\begingroup\captionof{table}{#2}\label{#1}\centering\small\renewcommand\arraystretch{1.22}\begin{tabular}{|#3|}\hline}{\\\hline\end{tabular}\par\endgroup\medskip}
+\newcommand{\parttitle}[1]{\par\medskip\noindent\textbf{#1}\par\nopagebreak}
+\begin{document}
+\thispagestyle{empty}
+\begin{center}
+Министерство науки и высшего образования Российской Федерации\\
+Федеральное государственное бюджетное образовательное учреждение высшего образования\\
+\textbf{«Московский авиационный институт\\
+(национальный исследовательский университет)»}\\[10mm]
+Институт № 8 «Компьютерные науки и прикладная математика»\\
+Кафедра 806 «Вычислительная математика и программирование»
+\vfill
+{\bfseries\fontsize{18bp}{25bp}\selectfont ОТЧЁТ\\по лабораторным работам № 1–4\par}
+по дисциплине «Численные методы»\\[5mm]
+Вариант 7
+\end{center}
+\vfill
+\hfill\begin{minipage}{105mm}
+Выполнил студент группы М8О-301БВ-24\\
+Григорьев Максим Георгиевич\\[6mm]
+Преподаватель\\
+Киндинова Виктория Валерьевна
+\end{minipage}
+\vfill
+\centerline{Москва 2026}
+\GostTOC
+\input{lab1}
+\input{lab2}
+\input{lab3}
+\input{lab4}
+\input{code}
+\end{document}

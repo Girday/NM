@@ -1,0 +1,30 @@
+\GostAppendix{Исходные тексты программ}{справочное}{app}
+\newcommand{\codesize}{\fontsize{9bp}{11.5bp}\selectfont}
+\newsavebox{\codebox}
+\renewcommand{\FancyVerbFormatLine}[1]{\sbox{\codebox}{#1}\ifdim\wd\codebox>\linewidth\resizebox{\linewidth}{!}{\usebox{\codebox}}\else\usebox{\codebox}\fi}
+% Два символа из строк Python отсутствуют в установленном Consolas.
+\catcode"2500=13
+\def─{{\ttfamily\char"2500}}
+\catcode"2208=13
+\def∈{{\ttfamily\char"2208}}
+\catcode"2096=13
+\defₖ{\raisebox{-.25em}{\scriptsize k}}
+\newcommand{\program}[2]{\par
+\ifdim\dimexpr\pagegoal-\pagetotal\relax<105bp\clearpage\fi
+\bigskip\noindent\textbf{#1}\hfill{\small\inlinefont #2.py}\par\nobreak
+\VerbatimInput[fontsize=\codesize,formatcom=\inlinefont]{../#2.py}}
+\program{1.1 Разложение LU}{lab1/task1}
+\program{1.2 Прогонка}{lab1/task2}
+\program{1.3 Итерационные методы}{lab1/task3}
+\program{1.4 Вращения Якоби}{lab1/task4}
+\program{1.5 Алгоритм QR}{lab1/task5}
+\program{2.1 Нелинейное уравнение}{lab2/task1}
+\program{2.2 Система уравнений}{lab2/task2}
+\program{3.1 Интерполяция}{lab3/task1}
+\program{3.2 Сплайн}{lab3/task2}
+\program{3.3 Метод наименьших квадратов}{lab3/task3}
+\program{3.4 Дифференцирование}{lab3/task4}
+\program{3.5 Интегрирование}{lab3/task5}
+\program{4.1 и 4.2 Сетка, шаг РК4 и оценка ошибок}{lab4/ode}
+\program{4.1 Задача Коши}{lab4/task1}
+\program{4.2 Краевая задача}{lab4/task2}
