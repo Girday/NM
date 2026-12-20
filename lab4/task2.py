@@ -71,7 +71,6 @@ def shooting(x, h, z0, gamma, right_value, guesses, eps, max_iter):
             raise RuntimeError(
                 "Разность невязок слишком мала для метода секущих.")
 
-        # Нуль секущей через точки (eta_prev, phi_prev) и (eta, phi), (4.34).
         eta_next = eta - phi * (eta - eta_prev) / difference
         eta_prev, phi_prev = eta, phi
         eta = eta_next
@@ -84,33 +83,31 @@ def shooting(x, h, z0, gamma, right_value, guesses, eps, max_iter):
     raise RuntimeError("Метод стрельбы не достиг заданной точности.")
 
 
-def sweep(a, b, c, d):
-    """Решает трёхдиагональную систему методом прогонки."""
-
-    n = len(b)
-    P = [0.0] * n
-    Q = [0.0] * n
-    P_prev = Q_prev = 0.0  # В первой строке a[0] = 0.
-    for k in range(n):
-        # Подставляем y[k-1] = P[k-1]*y[k] + Q[k-1] в k-ю строку.
-        denominator = b[k] + a[k] * P_prev
-        if abs(denominator) <= 1e-14:
-            raise ZeroDivisionError(
-                "Слишком малый знаменатель в методе прогонки.")
-        P[k] = -c[k] / denominator
-        Q[k] = (d[k] - a[k] * Q_prev) / denominator
-        P_prev, Q_prev = P[k], Q[k]
-
-    y = [0.0] * n
-    y[-1] = Q[-1]  # В последней строке c[-1] = 0.
-    for k in range(n - 2, -1, -1):
-        y[k] = P[k] * y[k + 1] + Q[k]
-
-    return y
-
-
 def finite_difference(x, h, z0, gamma, right_value):
     """Составляет и решает разностную систему второго порядка."""
+
+    def sweep(a, b, c, d):
+        """Решает трёхдиагональную систему методом прогонки."""
+
+        n = len(b)
+        P = [0.0] * n
+        Q = [0.0] * n
+        P_prev = Q_prev = 0.0
+        for k in range(n):
+            denominator = b[k] + a[k] * P_prev
+            if abs(denominator) <= 1e-14:
+                raise ZeroDivisionError(
+                    "Слишком малый знаменатель в методе прогонки.")
+            P[k] = -c[k] / denominator
+            Q[k] = (d[k] - a[k] * Q_prev) / denominator
+            P_prev, Q_prev = P[k], Q[k]
+
+        y = [0.0] * n
+        y[-1] = Q[-1]
+        for k in range(n - 2, -1, -1):
+            y[k] = P[k] * y[k + 1] + Q[k]
+
+        return y
 
     n = len(x)
     if n < 3:
@@ -119,14 +116,11 @@ def finite_difference(x, h, z0, gamma, right_value):
 
     a, b, c, d = [0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n
 
-    # Центральные разности (4.37). Умножаем строки на h².
     for k in range(1, n - 1):
         a[k] = 1 - h * p(x[k]) / 2
-        b[k] = -2 + h**2 * q(x[k])
+        b[k] = -2 + h ** 2 * q(x[k])
         c[k] = 1 + h * p(x[k]) / 2
 
-    # Односторонние разности (4.41). Граничные строки умножены на 2h.
-    # Убираем -y[2] слева и +y[n-3] справа соседними внутренними строками.
     if abs(c[1]) <= 1e-14 or abs(a[-2]) <= 1e-14:
         raise ZeroDivisionError(
             "Слишком малый коэффициент для исключения на границе.")
@@ -151,6 +145,7 @@ def difference_residuals(x, h, y, z0, gamma, right_value):
         dy = (y[k + 1] - y[k - 1]) / (2 * h)
         ddy = (y[k + 1] - 2 * y[k] + y[k - 1]) / h**2
         residual = max(residual, abs(ddy + p(x[k]) * dy + q(x[k]) * y[k]))
+
     left = (-3 * y[0] + 4 * y[1] - y[2]) / (2 * h) - z0
     right = (3 * y[-1] - 4 * y[-2] + y[-3]) / \
         (2 * h) + gamma * y[-1] - right_value
@@ -162,10 +157,10 @@ def main():
     """Решает краевую задачу на двух сетках и проверяет результат."""
 
     a, b = 0.0, 1.0
-    # y'(a), коэффициент при y(b), правая часть.
+
     z0, gamma, right_value = -1.0, 2.0, 3.0
-    h = 0.1  # В условии шаг 4.2 не задан.
-    guesses = (0.0, 2.0)  # На этих пробах невязка правого условия меняет знак.
+    h = 0.1
+    guesses = (0.0, 2.0)
     eps, max_iter = 1e-10, 20
     x = make_grid(a, b, h)
     x_half = make_grid(a, b, h / 2)
@@ -185,7 +180,7 @@ def main():
           f"h = {h:g}, h/2 = {h/2:g}")
     print(f"2x + 1 ≥ {2*a+1:g}, поэтому p и q непрерывны на всём отрезке.\n")
     print(
-        f"Стрельба. Критерий |Φ(η)| ≤ {eps:g}, не более {max_iter} шагов секущих.")
+        f"Метод стрельбы\n---\nКритерий |Φ(η)| ≤ {eps:g}, не более {max_iter} шагов секущих.")
     print("Из-за линейности задачи Коши Φ(η) имеет вид Aη + B.")
     print("При разных невязках у двух проб секущая даёт корень за один шаг.")
     for k, (eta, phi) in enumerate(history):
@@ -199,7 +194,8 @@ def main():
         x, h, y_diff, z0, gamma, right_value)
     print(
         f"\nМинимум |bₖ| − |aₖ| − |cₖ| на h и h/2: {margin:.3e} и {margin_half:.3e}")
-    print(f"Разности на h. Макс. невязка уравнения: {ode_residual:.3e}, "
+
+    print(f"\nМетод конечных разностей\n---\n Макс. невязка уравнения: {ode_residual:.3e}, "
           f"модули краевых невязок: {abs(left):.3e} и {abs(right):.3e}\n")
 
     print(f"{'x':>6} {'Точное y':>12} {'Стрельба':>12} {'Разности':>12}")
