@@ -143,7 +143,7 @@ def difference_residuals(x, h, y, z0, gamma, right_value):
     residual = 0.0
     for k in range(1, len(x) - 1):
         dy = (y[k + 1] - y[k - 1]) / (2 * h)
-        ddy = (y[k + 1] - 2 * y[k] + y[k - 1]) / h**2
+        ddy = (y[k + 1] - 2 * y[k] + y[k - 1]) / h ** 2
         residual = max(residual, abs(ddy + p(x[k]) * dy + q(x[k]) * y[k]))
 
     left = (-3 * y[0] + 4 * y[1] - y[2]) / (2 * h) - z0
