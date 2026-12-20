@@ -192,10 +192,9 @@ def main():
 
     ode_residual, left, right = difference_residuals(
         x, h, y_diff, z0, gamma, right_value)
-    print(
-        f"\nМинимум |bₖ| − |aₖ| − |cₖ| на h и h/2: {margin:.3e} и {margin_half:.3e}")
-
-    print(f"\nМетод конечных разностей\n---\n Макс. невязка уравнения: {ode_residual:.3e}, "
+    print("\nМетод конечных разностей\n---")
+    print(f"Минимум |bₖ| − |aₖ| − |cₖ| на h и h/2: {margin:.3e} и {margin_half:.3e}")
+    print(f"Макс. невязка уравнения: {ode_residual:.3e}, "
           f"модули краевых невязок: {abs(left):.3e} и {abs(right):.3e}\n")
 
     print(f"{'x':>6} {'Точное y':>12} {'Стрельба':>12} {'Разности':>12}")
