@@ -26,22 +26,18 @@ def lu_decomposition(matrix):
     if n == 0 or any(len(row) != n for row in matrix):
         raise ValueError("Матрица должна быть квадратной")
 
-    # U сначала равна A, а L сначала является единичной матрицей
     U = [[float(value) for value in row] for row in matrix]
     L = [[0.0] * n for _ in range(n)]
     for i in range(n):
         L[i][i] = 1.0
 
-    # p хранит новый порядок строк матрицы A
     p = list(range(n))
     num_swaps = 0
 
-    # Порог нужен, чтобы не делить на ноль или очень маленькое число
     scale = max(abs(value) for row in U for value in row)
     eps = 1e-12 * max(1.0, scale)
 
     for k in range(n):
-        # Ищем максимальный по модулю элемент в столбце k
         max_index = k
         for i in range(k + 1, n):
             if abs(U[i][k]) > abs(U[max_index][k]):
@@ -53,18 +49,15 @@ def lu_decomposition(matrix):
                 "или слишком мал"
             )
 
-        # Ставим строку с главным элементом на место строки k
         if max_index != k:
             U[k], U[max_index] = U[max_index], U[k]
             p[k], p[max_index] = p[max_index], p[k]
 
-            # В L меняем только уже найденные коэффициенты
             for j in range(k):
                 L[k][j], L[max_index][j] = L[max_index][j], L[k][j]
 
             num_swaps += 1
 
-        # Обнуляем элементы под главным элементом
         for i in range(k + 1, n):
             mu = U[i][k] / U[k][k]
             L[i][k] = mu
@@ -81,7 +74,6 @@ def find_x(L, U, right_side):
     """Решает системы Lz = right_side и Ux = z."""
     n = len(right_side)
 
-    # Прямая подстановка: находим z из Lz = right_side
     z = [0.0] * n
     for i in range(n):
         z_sum = 0.0
@@ -89,7 +81,6 @@ def find_x(L, U, right_side):
             z_sum += L[i][j] * z[j]
         z[i] = (right_side[i] - z_sum) / L[i][i]
 
-    # Обратная подстановка: находим x из Ux = z
     x = [0.0] * n
     for i in range(n - 1, -1, -1):
         x_sum = 0.0
@@ -114,11 +105,9 @@ def find_inverse(L, U, p):
     A_inv = [[0.0] * n for _ in range(n)]
 
     for col in range(n):
-        # e — столбец единичной матрицы
         e = [0.0] * n
         e[col] = 1.0
 
-        # Решаем Ax = e, то есть LUx = Pe
         e_mod = [e[p[i]] for i in range(n)]
         x_col = find_x(L, U, e_mod)
 
@@ -140,7 +129,6 @@ def make_permutation_matrix(p):
 def main():
     L, U, p, num_swaps = lu_decomposition(A)
 
-    # Из PA = LU следует LUx = Pb
     b_mod = [b[p[i]] for i in range(len(b))]
     x = find_x(L, U, b_mod)
 

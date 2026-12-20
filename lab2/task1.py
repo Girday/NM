@@ -35,8 +35,8 @@ def simple_iteration(x0, lam, q, eps, max_iter=100):
     x = x0
     history = [x]
     for _ in range(max_iter):
-        x_next = x - lam * f(x)  # Следующее приближение x = phi(x).
-        error_bound = q / (1 - q) * abs(x_next - x)  # Оценка (2.7).
+        x_next = x - lam * f(x)
+        error_bound = q / (1 - q) * abs(x_next - x)
         history.append(x_next)
         if error_bound <= eps:
             return history, error_bound
@@ -54,7 +54,6 @@ def newton(x0, eps, max_iter=100):
         derivative = df(x)
         if abs(derivative) < 1e-14:
             raise RuntimeError("Производная слишком близка к нулю.")
-        # Пересечение касательной с осью x, (2.2).
         x_next = x - f(x) / derivative
         step = abs(x_next - x)
         history.append(x_next)
@@ -88,7 +87,7 @@ def show_plots(a, b, x0, iteration_errors, newton_errors):
     curves.axvspan(a, b, alpha=0.12, label=f"[{a}, {b}]")
     curves.axvline(x0, color="gray", linestyle="--", label=f"x₀ = {x0}")
     curves.set(xlabel="x", ylabel="y", title="Локализация корня")
-    errors.set_yscale("log", nonpositive="mask")  # Нулевые ошибки пропускаем.
+    errors.set_yscale("log", nonpositive="mask")
     errors.xaxis.set_major_locator(MaxNLocator(integer=True))
     errors.plot(iteration_errors, "o-", label="Простая итерация")
     errors.plot(newton_errors, "o-", label="Ньютон")
@@ -103,12 +102,12 @@ def show_plots(a, b, x0, iteration_errors, newton_errors):
 def main():
     """Решает уравнение варианта 7 обоими методами, выводит результаты и показывает графики."""
 
-    eps = 1e-6  # Точность вычислений.
-    a, b = 0.6, 0.7  # Отрезок, на котором пересекаются графики.
-    x0 = b  # f(b) > 0 и f''(b) > 0, поэтому Ньютон стартует с правого конца.
+    eps = 1e-6
+    a, b = 0.6, 0.7
+    x0 = b
     lam = 1 / df(b)
-    q = 1 - lam * df(a)  # f' растёт, поэтому 0 <= phi'(x) <= q.
-    x_ref = 0.6534825247841734  # Эталон, найденный делением пополам.
+    q = 1 - lam * df(a)
+    x_ref = 0.6534825247841734
 
     iteration_history, bound = simple_iteration(x0, lam, q, eps)
     newton_history, step = newton(x0, eps)

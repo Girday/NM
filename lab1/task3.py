@@ -86,7 +86,6 @@ def upper_part(alpha):
 
 def convergence_norm(alpha):
     q = matrix_norm(alpha)
-    # При q >= 1 эти оценки погрешности не гарантируют точность.
     if not isfinite(q) or q >= 1:
         raise ValueError(
             "Условие ||alpha||_c < 1 не выполнено; оценка точности неприменима.")
@@ -98,20 +97,19 @@ def simple_iter(A, b, eps, max_iter=10000):
     alpha, beta = prepare_system(A, b)
     q = convergence_norm(alpha)
     n = len(A)
-    x = beta.copy()  # Одинаковое начальное приближение для обоих методов.
+    x = beta.copy()
     if q == 0 or vector_norm(beta) == 0:
         return x, 0, 0.0
 
     for k in range(1, max_iter + 1):
         x_prev = x.copy()
-        # Формула (1.19): все компоненты берутся с предыдущей итерации.
         for i in range(n):
             x[i] = beta[i]
             for j in range(n):
                 x[i] += alpha[i][j] * x_prev[j]
 
         delta = vector_norm([x[i] - x_prev[i] for i in range(n)])
-        error = q / (1 - q) * delta  # Оценка (1.20).
+        error = q / (1 - q) * delta
         if not all(isfinite(value) for value in x) or not isfinite(error):
             raise RuntimeError(
                 "Простые итерации: переполнение, точность не достигнута.")
@@ -138,16 +136,12 @@ def seidel(A, b, eps, max_iter=10000):
         x_prev = x.copy()
         for i in range(n):
             x[i] = beta[i]
-            # B*x^(k): уже вычисленные компоненты текущей итерации.
             for j in range(i):
                 x[i] += alpha[i][j] * x[j]
-            # C*x^(k-1): оставшиеся компоненты предыдущей итерации.
             for j in range(i, n):
                 x[i] += alpha[i][j] * x_prev[j]
 
         delta = vector_norm([x[i] - x_prev[i] for i in range(n)])
-        # e^(k) = alpha*e^(k) + C*(x^(k-1) - x^(k)), e^(k) = x^(k) - x*.
-        # (1 - ||alpha||_c)*||e^(k)||_c <= ||C||_c*delta, методичка, с. 19.
         error = norm_C / (1 - q) * delta
         if not all(isfinite(value) for value in x) or not isfinite(error):
             raise RuntimeError(
@@ -166,7 +160,6 @@ def apriori_count(q, beta, eps):
     norm_beta = vector_norm(beta)
     if q == 0 or norm_beta == 0:
         return 0
-    # q^(k+1)*||beta||_c/(1-q) <= eps. Правая часть даёт границу для k+1.
     bound = (log(eps) - log(norm_beta) + log(1 - q)) / log(q)
     return max(0, ceil(bound) - 1)
 
@@ -202,7 +195,7 @@ def main():
         [-7, 4, -2, 17],
     ]
     b = [197, -226, -95, -58]
-    eps = 1e-3  # Основная точность вычислений.
+    eps = 1e-3
     max_iter = 10000
     validate_inputs(A, b, eps, max_iter)
 

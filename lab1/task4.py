@@ -119,16 +119,13 @@ def rotation_method(A, eps, max_iter=10000):
 
         i, j = max_off_diagonal(B)
         U_step = rotation_matrix(B, i, j)
-        # U_step — матрица одного вращения U^(k): A^(k+1) = U^(k)^T * A^(k) * U^(k).
         B = np.matmul(np.matmul(np.transpose(U_step), B), U_step).tolist()
-        # Собственные векторы — столбцы произведения U^(0)*U^(1)*... .
         U = np.matmul(U, U_step).tolist()
         k += 1
 
     values = []
     for j in range(n):
         values.append(B[j][j])
-        # Теоретически столбцы уже единичные; устраняем ошибку округления длины.
         length = 0.0
         for i in range(n):
             length += U[i][j] ** 2

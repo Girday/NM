@@ -64,20 +64,17 @@ def forward_sweep(a, b, c, d):
     P = [0.0] * n
     Q = [0.0] * n
 
-    # Формула (1.5): коэффициенты для первого уравнения.
     denominator = b[0]
     check_denominator(denominator, 0)
     P[0] = -c[0] / denominator
     Q[0] = d[0] / denominator
 
-    # Формула (1.4): коэффициенты для внутренних уравнений.
     for i in range(1, n - 1):
         denominator = b[i] + a[i] * P[i - 1]
         check_denominator(denominator, i)
         P[i] = -c[i] / denominator
         Q[i] = (d[i] - a[i] * Q[i - 1]) / denominator
 
-    # Формула (1.6): P_n = 0, так как c_n = 0.
     if n > 1:
         i = n - 1
         denominator = b[i] + a[i] * P[i - 1]
@@ -137,7 +134,6 @@ def independent_check(a, b, c, d):
 
     augmented_matrix = [A[i] + [float(d[i])] for i in range(n)]
 
-    # Прямой ход метода Гаусса для полной матрицы.
     for column in range(n):
         pivot_row = column
         for row in range(column + 1, n):
@@ -160,7 +156,6 @@ def independent_check(a, b, c, d):
                 augmented_matrix[row][j] -= factor * \
                     augmented_matrix[column][j]
 
-    # Обратный ход метода Гаусса.
     x_check = [0.0] * n
     for i in range(n - 1, -1, -1):
         right_side = augmented_matrix[i][n]

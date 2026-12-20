@@ -22,13 +22,10 @@ def spline_coefficients(x, f):
         raise ValueError("Узлы сплайна должны строго возрастать.")
     slopes = [(f[i + 1] - f[i]) / h[i] for i in range(len(h))]
 
-    # c[j] = S''(x[j]) / 2. На концах отрезка эти значения равны нулю.
     c = [0.0] * len(x)
     P = [0.0] * len(x)
     Q = [0.0] * len(x)
     for j in range(1, len(x) - 1):
-        # Прямой ход по (3.13). Подставляем c[j-1] = P[j-1]*c[j] + Q[j-1].
-        # Диагональ 2*(h[j-1]+h[j]) больше суммы двух соседних коэффициентов.
         denominator = 2 * (h[j - 1] + h[j]) + h[j - 1] * P[j - 1]
         if denominator <= 0:
             raise ValueError(
@@ -42,7 +39,6 @@ def spline_coefficients(x, f):
 
     coefficients = []
     for i in range(len(h)):
-        # Формулы (3.14) для отрезка [x[i], x[i+1]] с началом в x[i].
         a = f[i]
         b = slopes[i] - h[i] * (2 * c[i] + c[i + 1]) / 3
         d = (c[i + 1] - c[i]) / (3 * h[i])

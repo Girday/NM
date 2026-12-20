@@ -44,8 +44,8 @@ def simple_iteration(x0, q, eps, max_iter=100):
     history = [x]
     for _ in range(max_iter):
         x1, x2 = x
-        x_next = phi(x1, x2)  # Обе новые координаты считаем из старой пары.
-        error_bound = q / (1 - q) * max_difference(x_next, x)  # Оценка (2.26).
+        x_next = phi(x1, x2)
+        error_bound = q / (1 - q) * max_difference(x_next, x)
         history.append(x_next)
         if error_bound <= eps:
             return history, error_bound
@@ -63,7 +63,6 @@ def newton(x0, eps, max_iter=100):
         x1, x2 = x
         f1, f2 = f(x1, x2)
 
-        # Строки матрицы Якоби — частные производные f1 и f2.
         j11, j12 = 2 * x1, 2 * x2
         j21, j22 = 1, -exp(x2)
         det_j = j11 * j22 - j12 * j21
@@ -71,7 +70,6 @@ def newton(x0, eps, max_iter=100):
             raise RuntimeError(
                 "Определитель матрицы Якоби слишком близок к нулю.")
 
-        # Решаем J * delta = -f по формулам Крамера.
         det_1 = -f1 * j22 + j12 * f2
         det_2 = -j11 * f2 + f1 * j21
         x_next = (x1 + det_1 / det_j, x2 + det_2 / det_j)
@@ -111,7 +109,7 @@ def show_plots(x0, iteration_errors, newton_errors):
                 "k--", label="Область G")
     curves.plot(x0[0], x0[1], "ko", label=f"x⁽⁰⁾ = {x0}")
     curves.set(xlabel="x₁", ylabel="x₂", title="Локализация решения")
-    errors.set_yscale("log", nonpositive="mask")  # Нулевые ошибки пропускаем.
+    errors.set_yscale("log", nonpositive="mask")
     errors.xaxis.set_major_locator(MaxNLocator(integer=True))
     errors.plot(iteration_errors, "o-", label="Простая итерация")
     errors.plot(newton_errors, "o-", label="Ньютон")
@@ -126,10 +124,9 @@ def show_plots(x0, iteration_errors, newton_errors):
 def main():
     """Решает систему варианта 7 обоими методами, выводит результаты и показывает графики."""
 
-    eps = 1e-6  # Точность вычислений.
-    x0 = (1.55, 1.25)  # Середина G = [1.5, 1.6] × [1.2, 1.3].
-    q = max(1.3 / sqrt(4 - 1.3**2), 1 / 3.5)  # Граница нормы phi'.
-    # Эталон из скалярного уравнения.
+    eps = 1e-6
+    x0 = (1.55, 1.25)
+    q = max(1.3 / sqrt(4 - 1.3**2), 1 / 3.5)
     x_ref = (1.5479914435766522, 1.2663816528256687)
 
     iteration_history, bound = simple_iteration(x0, q, eps)

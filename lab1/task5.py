@@ -37,7 +37,6 @@ def qr_decomposition(A):
     Q = np.eye(n).tolist()
 
     for j in range(n - 1):
-        # Берём часть j-го столбца, начиная с диагонали.
         scale = max(abs(R[i][j]) for i in range(j, n))
         if scale == 0:
             continue
@@ -60,7 +59,6 @@ def qr_decomposition(A):
             for k in range(j, n):
                 H[i][k] -= 2 * v[i] * v[k] / denominator
 
-        # R = H_(n-1)*...*H_1*A, Q = H_1*...*H_(n-1).
         R = np.matmul(H, R).tolist()
         Q = np.matmul(Q, H).tolist()
         if not np.isfinite(R).all() or not np.isfinite(Q).all():
@@ -100,7 +98,6 @@ def converged_values(A, previous, eps):
 
     while j < n:
         if column_tail_norm(A, j, j + 1) <= eps:
-            # Вещественное значение: малость столбца под диагональю.
             if abs(A[j][j] - previous[j][j]) > eps:
                 return None
             values.append(A[j][j])
@@ -108,7 +105,6 @@ def converged_values(A, previous, eps):
         else:
             if j + 1 == n:
                 return None
-            # Под блоком должны быть малы ОБА столбца; внутри блока нуль не нужен.
             left = column_tail_norm(A, j, j + 2)
             right = column_tail_norm(A, j + 1, j + 2)
             if sqrt(left ** 2 + right ** 2) > eps:
@@ -117,7 +113,6 @@ def converged_values(A, previous, eps):
             old_pair = block_eigenvalues(previous, j)
             if pair[0].imag == 0 or old_pair[0].imag == 0:
                 return None
-            # Сопоставляем корни, учитывая возможную перестановку пары.
             same = max(abs(pair[0] - old_pair[0]), abs(pair[1] - old_pair[1]))
             swapped = max(abs(pair[0] - old_pair[1]),
                           abs(pair[1] - old_pair[0]))
