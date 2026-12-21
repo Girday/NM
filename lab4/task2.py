@@ -84,7 +84,7 @@ def shooting(x, h, z0, gamma, right_value, guesses, eps, max_iter):
 
 
 def finite_difference(x, h, z0, gamma, right_value):
-    """Составляет и решает разностную систему второго порядка."""
+    """Составляет и решает разностную систему с краевыми формулами первого порядка."""
 
     def sweep(a, b, c, d):
         """Решает трёхдиагональную систему методом прогонки."""
@@ -110,9 +110,9 @@ def finite_difference(x, h, z0, gamma, right_value):
         return y
 
     n = len(x)
-    if n < 3:
+    if n < 2:
         raise ValueError(
-            "Для граничных формул второго порядка нужны три узла.")
+            "Для граничных разностей нужны два узла.")
 
     a, b, c, d = [0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n
 
@@ -121,16 +121,12 @@ def finite_difference(x, h, z0, gamma, right_value):
         b[k] = -2 + h ** 2 * q(x[k])
         c[k] = 1 + h * p(x[k]) / 2
 
-    if abs(c[1]) <= 1e-14 or abs(a[-2]) <= 1e-14:
-        raise ZeroDivisionError(
-            "Слишком малый коэффициент для исключения на границе.")
-
-    b[0] = -3 + a[1] / c[1]
-    c[0] = 4 + b[1] / c[1]
-    d[0] = 2 * h * z0
-    a[-1] = -4 - b[-2] / a[-2]
-    b[-1] = 3 + 2 * h * gamma - c[-2] / a[-2]
-    d[-1] = 2 * h * right_value
+    b[0] = -1
+    c[0] = 1
+    d[0] = h * z0
+    a[-1] = -1
+    b[-1] = 1 + h * gamma
+    d[-1] = h * right_value
 
     margin = min(abs(b[k]) - abs(a[k]) - abs(c[k]) for k in range(n))
 
@@ -138,7 +134,7 @@ def finite_difference(x, h, z0, gamma, right_value):
 
 
 def difference_residuals(x, h, y, z0, gamma, right_value):
-    """Проверяет разностное уравнение и оба условия до исключения коэффициентов."""
+    """Проверяет разностное уравнение и оба краевых условия."""
 
     residual = 0.0
     for k in range(1, len(x) - 1):
@@ -146,9 +142,8 @@ def difference_residuals(x, h, y, z0, gamma, right_value):
         ddy = (y[k + 1] - 2 * y[k] + y[k - 1]) / h ** 2
         residual = max(residual, abs(ddy + p(x[k]) * dy + q(x[k]) * y[k]))
 
-    left = (-3 * y[0] + 4 * y[1] - y[2]) / (2 * h) - z0
-    right = (3 * y[-1] - 4 * y[-2] + y[-3]) / \
-        (2 * h) + gamma * y[-1] - right_value
+    left = (y[1] - y[0]) / h - z0
+    right = (y[-1] - y[-2]) / h + gamma * y[-1] - right_value
 
     return residual, left, right
 
@@ -193,7 +188,8 @@ def main():
     ode_residual, left, right = difference_residuals(
         x, h, y_diff, z0, gamma, right_value)
     print("\nМетод конечных разностей\n---")
-    print(f"Минимум |bₖ| − |aₖ| − |cₖ| на h и h/2: {margin:.3e} и {margin_half:.3e}")
+    print(
+        f"Минимум |bₖ| − |aₖ| − |cₖ| на h и h/2: {margin:.3e} и {margin_half:.3e}")
     print(f"Макс. невязка уравнения: {ode_residual:.3e}, "
           f"модули краевых невязок: {abs(left):.3e} и {abs(right):.3e}\n")
 
@@ -204,7 +200,7 @@ def main():
     print("\nМаксимальные ошибки y. Оценка Рунге–Ромберга для h/2 берётся в общих узлах.")
     print(f"{'Метод':19} {'p':>2}   {'Ошибка h':>12}   {'Ошибка h/2':>12}   {'Оценка h/2':>12}")
     print_errors("Стрельба", 4, y_shoot, y_shoot_half, exact, exact_half)
-    print_errors("Конечные разности", 2, y_diff,
+    print_errors("Конечные разности", 1, y_diff,
                  y_diff_half, exact, exact_half)
 
 
